@@ -80,7 +80,7 @@ class UpdateAccountRequest(BaseModel):
 def login_page(request: Request, conn=Depends(state.get_conn)):
     from app.main import templates  # local import — avoids a circular import, see module docstring
 
-    if auth_session.is_logged_in(request):
+    if auth_session.is_logged_in(request, conn):
         with state.db_lock:
             creds = repository.get_admin_credentials(conn)
         if creds is not None and creds["must_change_password"]:
@@ -107,7 +107,7 @@ def login_submit(req: LoginRequest, request: Request, conn=Depends(state.get_con
     if not auth_session.verify_login(conn, req.username, req.password):
         raise HTTPException(status_code=401, detail="Incorrect username or password.")
 
-    auth_session.log_in(request)
+    auth_session.log_in(request, conn)
     with state.db_lock:
         creds = repository.get_admin_credentials(conn)
     redirect_to = "/change-password" if creds and creds["must_change_password"] else "/"
@@ -129,17 +129,17 @@ def logout_submit(request: Request):
 
 
 @router.get("/change-password", response_class=HTMLResponse)
-def change_password_page(request: Request):
+def change_password_page(request: Request, conn=Depends(state.get_conn)):
     from app.main import templates  # local import — avoids a circular import, see module docstring
 
-    if not auth_session.is_logged_in(request):
+    if not auth_session.is_logged_in(request, conn):
         return RedirectResponse("/login", status_code=303)
     return templates.TemplateResponse(request, "change_password.html", {})
 
 
 @router.post("/api/auth/change-password")
 def change_password_submit(req: ChangePasswordRequest, request: Request, conn=Depends(state.get_conn)):
-    if not auth_session.is_logged_in(request):
+    if not auth_session.is_logged_in(request, conn):
         raise HTTPException(status_code=401, detail="Not logged in")
     csrf_error = auth_session.check_csrf(request)
     if csrf_error is not None:
@@ -157,12 +157,13 @@ def change_password_submit(req: ChangePasswordRequest, request: Request, conn=De
 
     with state.db_lock:
         repository.update_admin_password(conn, auth_session.hash_password(req.new_password), must_change_password=False)
+    auth_session.log_in(request, conn)
     return {"redirect": "/"}
 
 
 @router.get("/api/auth/account")
 def get_account(request: Request, conn=Depends(state.get_conn)):
-    if not auth_session.is_logged_in(request):
+    if not auth_session.is_logged_in(request, conn):
         raise HTTPException(status_code=401, detail="Not logged in")
     with state.db_lock:
         creds = repository.get_admin_credentials(conn)
@@ -171,7 +172,7 @@ def get_account(request: Request, conn=Depends(state.get_conn)):
 
 @router.post("/api/auth/account")
 def update_account(req: UpdateAccountRequest, request: Request, conn=Depends(state.get_conn)):
-    if not auth_session.is_logged_in(request):
+    if not auth_session.is_logged_in(request, conn):
         raise HTTPException(status_code=401, detail="Not logged in")
     csrf_error = auth_session.check_csrf(request)
     if csrf_error is not None:
@@ -195,4 +196,6 @@ def update_account(req: UpdateAccountRequest, request: Request, conn=Depends(sta
         if new_username != creds["username"]:
             repository.update_admin_username(conn, new_username)
 
+    if req.new_password:
+        auth_session.log_in(request, conn)
     return {"username": new_username}

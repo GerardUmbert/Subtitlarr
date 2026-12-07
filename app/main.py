@@ -197,7 +197,11 @@ def _get_or_create_session_secret() -> str:
     return secret
 
 
-app = FastAPI(title="Subtitlarr", lifespan=lifespan)
+# No built-in API reference pages: they'd be served without a login.
+app = FastAPI(
+    title="Subtitlarr", lifespan=lifespan,
+    docs_url=None, redoc_url=None, openapi_url=None,
+)
 app.add_middleware(SessionMiddleware, secret_key=_get_or_create_session_secret(), same_site="lax")
 
 

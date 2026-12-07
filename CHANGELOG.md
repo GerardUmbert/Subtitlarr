@@ -13,6 +13,9 @@ follows [Keep a Changelog](https://keepachangelog.com/).
   API key.
 
 ### Changed
+- **Changing or resetting your password now signs out other sessions.**
+  Everyone has to log in again once after this update.
+- **The built-in API reference pages are no longer served.**
 - **Changing a server URL now means entering its API key again** — applies
   to the Bazarr connection and to llama.cpp engines.
 - **The login page now tells you how to recover a lost login after a failed

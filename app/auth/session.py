@@ -1,14 +1,14 @@
 """App-wide login: single admin account, bcrypt-hashed password, a signed
 session cookie (Starlette's own SessionMiddleware, wired up in
-app/main.py). Session lifetime is "until logout or app restart" — no
-expiry timer, matching how the *arr tools default and keeping this first
-version simple (see AUTH_PLAN.md, a local, untracked design doc — not in
-this repo's git history).
+app/main.py, which also sets the cookie's lifetime). A session is tied to
+the password it was created under, so changing or resetting the password
+ends every other session.
 
 Login-rate-limiting and the actual /login, /change-password, /logout
 ROUTES live in app/api/auth.py — this module is the underlying mechanism
 (hashing, seeding, the require_session dependency) reused by them and by
 main.py's page-route wiring."""
+import hashlib
 import secrets
 
 import bcrypt
@@ -33,7 +33,7 @@ class NeedsLoginRedirect(Exception):
 DEFAULT_USERNAME = "admin"
 DEFAULT_PASSWORD = "admin"
 
-_SESSION_KEY = "admin_logged_in"
+_SESSION_KEY = "admin_session"
 
 # A fixed, valid-format bcrypt hash with no corresponding real password —
 # compared against on every login attempt for a username that doesn't
@@ -84,25 +84,33 @@ def verify_login(conn, username: str, password: str) -> bool:
     return False
 
 
-def log_in(request: Request) -> None:
+def _password_fingerprint(conn) -> str | None:
+    with state.db_lock:
+        creds = repository.get_admin_credentials(conn)
+    if creds is None:
+        return None
+    return hashlib.sha256(creds["password_hash"].encode("utf-8")).hexdigest()
+
+
+def log_in(request: Request, conn) -> None:
     """Regenerates the session (a fresh dict, not just setting a key on
-    whatever session already existed) — session-fixation defense.
-    Starlette's SessionMiddleware itself doesn't rotate the underlying
-    cookie value automatically; clearing and rebuilding the session dict
-    here is what actually changes the signed cookie value sent back,
-    since the cookie encodes the session's contents directly (there's no
-    separate server-side session-id to rotate — see SessionMiddleware's
-    own implementation)."""
+    whatever session already existed) — session-fixation defense. The
+    cookie encodes the session's contents directly (there's no separate
+    server-side session id), so rebuilding the dict is what changes it.
+
+    Also call this after changing the password, to keep the session that
+    made the change alive."""
     request.session.clear()
-    request.session[_SESSION_KEY] = True
+    request.session[_SESSION_KEY] = _password_fingerprint(conn)
 
 
 def log_out(request: Request) -> None:
     request.session.clear()
 
 
-def is_logged_in(request: Request) -> bool:
-    return bool(request.session.get(_SESSION_KEY))
+def is_logged_in(request: Request, conn) -> bool:
+    fingerprint = request.session.get(_SESSION_KEY)
+    return bool(fingerprint) and fingerprint == _password_fingerprint(conn)
 
 
 def _check_session(request: Request, conn) -> str | None:
@@ -110,7 +118,7 @@ def _check_session(request: Request, conn) -> str | None:
     path ("/login" or "/change-password") describing what's missing —
     shared by both require_session (API: turns this into a JSON error)
     and require_session_page (pages: turns this into a real redirect)."""
-    if not is_logged_in(request):
+    if not is_logged_in(request, conn):
         return "/login"
     with state.db_lock:
         creds = repository.get_admin_credentials(conn)
