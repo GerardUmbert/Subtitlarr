@@ -29,6 +29,13 @@ def test_login_page_loads_when_logged_out(client):
     assert "Log in" in resp.text
 
 
+def test_login_page_carries_lockout_recovery_hint(client):
+    # Rendered client-side only after a rejected attempt (v-if="failed"),
+    # but the text has to be in the served page for that to work at all.
+    resp = client.get("/login")
+    assert "subtitlarr --reset-admin" in resp.text
+
+
 def test_wrong_password_rejected(client):
     resp = client.post("/api/auth/login", json={"username": "admin", "password": "wrong"})
     assert resp.status_code == 401

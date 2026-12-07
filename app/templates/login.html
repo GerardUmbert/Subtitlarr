@@ -30,6 +30,7 @@
             <input type="password" v-model="password" autocomplete="current-password" required>
           </div>
           <p class="field-hint error" v-if="error">● {% raw %}{{ error }}{% endraw %}</p>
+          <p class="field-hint" v-if="failedAttempts >= 2">Forgot your username or password? Run <span class="mono">subtitlarr --reset-admin</span> from the container's console to reset them (Unraid: Docker tab → the container's icon → Console).</p>
           <button class="btn" type="submit" :disabled="loading">{% raw %}{{ loading ? 'Logging in…' : 'Log in' }}{% endraw %}</button>
         </form>
       </div>
@@ -39,7 +40,11 @@
     const { createApp } = Vue;
     createApp({
       data() {
-        return { username: "", password: "", error: "", loading: false };
+        // failedAttempts: counts logins the server actually rejected (wrong
+        // credentials or rate limited), not network errors. The "forgot your
+        // login?" recovery help appears from the second one, so a single
+        // typo doesn't get a lockout-recovery message.
+        return { username: "", password: "", error: "", failedAttempts: 0, loading: false };
       },
       methods: {
         async submit() {
@@ -54,6 +59,7 @@
             const data = await resp.json();
             if (!resp.ok) {
               this.error = data.detail || "Login failed.";
+              this.failedAttempts += 1;
               return;
             }
             window.location.href = data.redirect;
