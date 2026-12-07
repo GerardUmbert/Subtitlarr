@@ -29,7 +29,7 @@
       <div class="field">
         <label>API key</label>
         <input v-model="apiKey" type="password"
-               :placeholder="hasKey ? 'leave blank to keep current key' : 'paste your Bazarr API key'" />
+               :placeholder="hasKey ? 'leave blank to keep current key (same URL only)' : 'paste your Bazarr API key'" />
         <p class="field-hint" v-if="hasKey">
           A key is saved (ends in {% raw %}{{ keyMasked }}{% endraw %}). This field clears itself after saving — that's expected, not an error.
         </p>
@@ -39,7 +39,7 @@
           {% raw %}{{ testing ? 'Testing…' : 'Test connection' }}{% endraw %}
         </button>
         <span v-if="testResult" :class="['test-result', { error: !testResult.ok }]">
-          ● {% raw %}{{ testResult.ok ? 'connected' : 'could not connect' }}{% endraw %}
+          ● {% raw %}{{ testResult.ok ? 'connected' : (testResult.detail || 'could not connect') }}{% endraw %}
         </span>
       </div>
       <div class="field-row">

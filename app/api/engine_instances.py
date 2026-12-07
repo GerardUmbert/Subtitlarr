@@ -2,6 +2,7 @@ from fastapi import APIRouter, Depends, HTTPException
 from pydantic import BaseModel
 
 from app import state
+from app.api.saved_secrets import same_server
 from app.auth.session import require_session_or_mcp_token
 from app.db import engine_instances_repo
 from app.providers import registry
@@ -42,6 +43,17 @@ def _public_instance(instance: dict) -> dict:
         config[f"has_{field}"] = bool(secret)
         config[field] = None  # never echo the real value back
     return public
+
+
+def _url_changed_without_new_key(instance: dict, new_config: dict, submitted: dict) -> bool:
+    """True when the saved key must be dropped (see app.api.saved_secrets).
+    Only llama.cpp has both an editable server URL and a key; the key is
+    optional there, so clearing it is better than rejecting the request."""
+    return (
+        instance["provider_type"] == "llamacpp"
+        and not submitted.get("api_key")
+        and not same_server(new_config.get("base_url"), instance["config"].get("base_url"))
+    )
 
 
 @router.get("")
@@ -120,6 +132,8 @@ def update_engine_instance(
             if value is None or (value == "" and key != "extra_instructions"):
                 continue
             merged_config[key] = value
+        if _url_changed_without_new_key(existing, merged_config, req.config):
+            merged_config["api_key"] = ""
         try:
             registry.validate_temperature(merged_config.get("temperature"))
             registry.validate_extra_instructions(merged_config.get("extra_instructions"))
@@ -181,6 +195,8 @@ async def test_engine_instance(
         for key, value in req.config.items():
             if value:
                 config[key] = value
+        if _url_changed_without_new_key(instance, config, req.config):
+            config["api_key"] = ""
 
     secret_fields = _SECRET_FIELDS_BY_TYPE.get(instance["provider_type"], [])
     for field in secret_fields:

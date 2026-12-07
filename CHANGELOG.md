@@ -3,6 +3,24 @@
 All notable changes to this project are documented here. Format loosely
 follows [Keep a Changelog](https://keepachangelog.com/).
 
+## [1.1.1]
+
+### Security
+- **Tightened access control and API key handling. Updating is recommended
+  for everyone.** After updating, regenerate the tokens on the MCP Server
+  and External Translate pages and update the clients that use them. If your
+  instance was reachable by anyone you don't trust, also change your Bazarr
+  API key.
+
+### Changed
+- **Changing a server URL now means entering its API key again** — applies
+  to the Bazarr connection and to llama.cpp engines.
+- **The login page now tells you how to recover a lost login after a failed
+  attempt** — a "Forgot your username or password?" line pointing at
+  `subtitlarr --reset-admin` (and where the container console is on
+  Unraid), shown from the second rejected login so a single typo doesn't
+  trigger it, instead of leaving a locked-out user to find it in the docs.
+
 ## [1.1.0]
 
 ### Changed

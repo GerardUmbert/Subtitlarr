@@ -67,7 +67,7 @@ const PROVIDER_TYPES = {
       { key: "model", label: "Model name (optional)", placeholder: "gemma3:4b", llamacppModelPicker: true, hint:
         "Most llama.cpp servers ignore this — only one model is ever loaded. Some builds/reverse proxies reject a request with no model field at all — set this to whatever /v1/models reports if you hit a \"model name is missing\" error." },
       { key: "api_key", label: "API key", type: "password", secret: true, optional: true, hint:
-        "llama.cpp's own server has no built-in auth — only needed if the Base URL points at an instance behind a reverse proxy/gateway enforcing its own auth. Sent as Authorization: Bearer." },
+        "llama.cpp's own server has no built-in auth — only needed if the Base URL points at an instance behind a reverse proxy/gateway enforcing its own auth. Sent as Authorization: Bearer. Changing the Base URL clears the saved key, so enter it again." },
       { key: "batch_token_budget", label: "Batch size override (dialogue tokens)", type: "number", min: 0, step: 100 },
       TEMPERATURE_FIELD,
       EXTRA_INSTRUCTIONS_FIELD,

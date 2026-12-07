@@ -25,7 +25,8 @@ createApp({
       this.testing = true;
       try {
         // Tests whatever is currently in the form, unsaved or not — falls
-        // back to the saved key on the backend if the field is left blank.
+        // back to the saved key on the backend if the field is left blank and
+        // the URL is unchanged.
         this.testResult = await Api.testBazarr({
           base_url: this.baseUrl,
           api_key: this.apiKey || null,

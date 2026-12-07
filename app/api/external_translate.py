@@ -19,6 +19,7 @@ from fastapi import APIRouter, Depends, Header, HTTPException
 from pydantic import BaseModel, model_validator
 
 from app import state
+from app.auth.session import require_session
 from app.bazarr.schemas import SubtitleCue
 from app.db import repository
 from app.engine.external_translate import run_external_translate_job
@@ -54,7 +55,7 @@ def _require_auth(conn, authorization: str | None) -> None:
         raise HTTPException(status_code=401, detail="Unauthorized")
 
 
-@router.get("/status")
+@router.get("/status", dependencies=[Depends(require_session)])
 def get_status(conn=Depends(state.get_conn)):
     """Connection info for a future settings-page section — same trust
     level as the MCP token/Bazarr API key already shown there (local-admin
@@ -62,7 +63,7 @@ def get_status(conn=Depends(state.get_conn)):
     return {"token": get_or_create_token(conn)}
 
 
-@router.post("/regenerate-token")
+@router.post("/regenerate-token", dependencies=[Depends(require_session)])
 def regenerate_token(conn=Depends(state.get_conn)):
     token = secrets.token_urlsafe(32)
     with state.db_lock:

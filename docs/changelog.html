@@ -40,6 +40,18 @@
   <h1 class="reveal">Changelog</h1>
   <p class="lede reveal">Generated from <a href="https://github.com/GerardUmbert/Subtitlarr/blob/master/CHANGELOG.md">CHANGELOG.md</a> — that file is the source of truth.</p>
 <div class="changelog-entry reveal-scroll">
+<div class="changelog-version">1.1.1</div>
+<div class="changelog-section-title">Security</div>
+<ul>
+<li><strong>Tightened access control and API key handling. Updating is recommended for everyone.</strong> After updating, regenerate the tokens on the MCP Server and External Translate pages and update the clients that use them. If your instance was reachable by anyone you don&#x27;t trust, also change your Bazarr API key.</li>
+</ul>
+<div class="changelog-section-title">Changed</div>
+<ul>
+<li><strong>Changing a server URL now means entering its API key again</strong> — applies to the Bazarr connection and to llama.cpp engines.</li>
+<li><strong>The login page now tells you how to recover a lost login after a failed attempt</strong> — a &quot;Forgot your username or password?&quot; line pointing at <code>subtitlarr --reset-admin</code> (and where the container console is on Unraid), shown from the second rejected login so a single typo doesn&#x27;t trigger it, instead of leaving a locked-out user to find it in the docs.</li>
+</ul>
+</div>
+<div class="changelog-entry reveal-scroll">
 <div class="changelog-version">1.1.0</div>
 <div class="changelog-section-title">Changed</div>
 <ul>
