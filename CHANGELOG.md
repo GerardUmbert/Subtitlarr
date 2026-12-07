@@ -11,6 +11,8 @@ follows [Keep a Changelog](https://keepachangelog.com/).
   and External Translate pages and update the clients that use them. If your
   instance was reachable by anyone you don't trust, also change your Bazarr
   API key.
+- Thanks to [@Avgett](https://github.com/Avgett) for noticing and reporting
+  the issue.
 
 ### Changed
 - **Changing or resetting your password now signs out other sessions.**
