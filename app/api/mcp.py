@@ -6,7 +6,11 @@ from app import state
 from app.auth.session import require_session
 from app.db import repository
 
-router = APIRouter(prefix="/api/mcp", tags=["mcp"])
+# Browser session only: the MCP token must not be able to read or replace itself.
+router = APIRouter(
+    prefix="/api/mcp", tags=["mcp"],
+    dependencies=[Depends(require_session)],
+)
 
 _TOKEN_CONFIG_KEY = "mcp.auth_token"
 
@@ -40,7 +44,7 @@ def get_or_create_token(conn) -> str:
     return token
 
 
-@router.get("/status", dependencies=[Depends(require_session)])
+@router.get("/status")
 def get_mcp_status(conn=Depends(state.get_conn)):
     """Connection info for the Settings page's MCP section — the token is
     shown in full here deliberately (same trust level as the Bazarr API
@@ -52,7 +56,7 @@ def get_mcp_status(conn=Depends(state.get_conn)):
     }
 
 
-@router.post("/regenerate-token", dependencies=[Depends(require_session)])
+@router.post("/regenerate-token")
 def regenerate_token(conn=Depends(state.get_conn)):
     """Invalidates the old token immediately — any already-connected MCP
     client will start getting 401s and need its config updated with the

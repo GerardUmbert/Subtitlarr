@@ -25,8 +25,6 @@ from app.db import repository
 from app.engine.external_translate import run_external_translate_job
 from app.subtitles import srt_io
 
-router = APIRouter(prefix="/api/external-translate", tags=["external-translate"])
-
 _TOKEN_CONFIG_KEY = "external_translate.auth_token"
 
 
@@ -49,13 +47,28 @@ def get_or_create_token(conn) -> str:
     return token
 
 
-def _require_auth(conn, authorization: str | None) -> None:
+def _require_auth(
+    authorization: str | None = Header(default=None), conn=Depends(state.get_conn),
+) -> None:
     expected = f"Bearer {get_or_create_token(conn)}"
     if authorization != expected:
         raise HTTPException(status_code=401, detail="Unauthorized")
 
 
-@router.get("/status", dependencies=[Depends(require_session)])
+# Two routers, so each has an auth default a new route can't miss. admin_router
+# (browser session) manages the token; router (that token) is what callers use.
+# main.py must include admin_router first, or GET /status matches /{job_id}.
+admin_router = APIRouter(
+    prefix="/api/external-translate", tags=["external-translate"],
+    dependencies=[Depends(require_session)],
+)
+router = APIRouter(
+    prefix="/api/external-translate", tags=["external-translate"],
+    dependencies=[Depends(_require_auth)],
+)
+
+
+@admin_router.get("/status")
 def get_status(conn=Depends(state.get_conn)):
     """Connection info for a future settings-page section — same trust
     level as the MCP token/Bazarr API key already shown there (local-admin
@@ -63,7 +76,7 @@ def get_status(conn=Depends(state.get_conn)):
     return {"token": get_or_create_token(conn)}
 
 
-@router.post("/regenerate-token", dependencies=[Depends(require_session)])
+@admin_router.post("/regenerate-token")
 def regenerate_token(conn=Depends(state.get_conn)):
     token = secrets.token_urlsafe(32)
     with state.db_lock:
@@ -164,23 +177,19 @@ def get_external_translate_job(job_id: int, conn) -> dict:
 @router.post("")
 async def submit_external_translate_http(
     req: TranslateRequest,
-    authorization: str | None = Header(default=None),
     conn=Depends(state.get_conn),
 ):
-    """HTTP entry point — checks this surface's own bearer token (not the
-    MCP token, not Bazarr's API key; see module docstring), then defers
+    """HTTP entry point — behind this surface's own bearer token (not the
+    MCP token, not Bazarr's API key; see module docstring), defers
     to submit_external_translate. Full-file translation can take minutes,
     so this returns a job id immediately rather than blocking — poll GET
     /{job_id} for the full result/error."""
-    _require_auth(conn, authorization)
     return await submit_external_translate(req, conn)
 
 
 @router.get("/{job_id}")
 def get_external_translate_job_http(
     job_id: int,
-    authorization: str | None = Header(default=None),
     conn=Depends(state.get_conn),
 ):
-    _require_auth(conn, authorization)
     return get_external_translate_job(job_id, conn)

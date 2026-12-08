@@ -225,6 +225,7 @@ app.include_router(history.router)
 app.include_router(compare.router)
 app.include_router(debug.router)
 app.include_router(mcp.router)
+app.include_router(external_translate.admin_router)  # before .router, see there
 app.include_router(external_translate.router)
 
 app.mount("/static", StaticFiles(directory=str(BASE_DIR / "static")), name="static")

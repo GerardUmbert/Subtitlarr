@@ -7,6 +7,9 @@ import pytest
 from fastapi.routing import APIRoute
 from fastapi.testclient import TestClient
 
+from app import state
+from app.api import external_translate
+from app.api.mcp import get_or_create_token
 from app.config import settings
 from app.main import app
 
@@ -18,7 +21,6 @@ PUBLIC_ROUTES = {("POST", "/api/auth/login"), ("POST", "/api/auth/logout")}
 # These check auth inside the handler, so FastAPI validates the body first:
 # without a valid one they'd answer 422 and prove nothing about auth.
 BODIES = {
-    "/api/external-translate": {"source_language": "en", "target_language": "ca", "srt_content": "x"},
     "/api/queue/{item_id}/manual-translation": {"translated_text": "x"},
     "/api/auth/change-password": {"current_password": "x", "new_password": "y"},
     "/api/auth/account": {"current_password": "x", "new_username": "y"},
@@ -65,3 +67,20 @@ def test_token_routes_work_with_a_logged_in_session(client, method, path):
     resp = client.request(method, path)
     assert resp.status_code == 200
     assert resp.json()["token"]
+
+
+@pytest.mark.parametrize("method,path", TOKEN_ROUTES)
+def test_token_routes_reject_the_mcp_token(client, method, path):
+    """A leaked MCP token must not be able to read or replace either token."""
+    headers = {"Authorization": f"Bearer {get_or_create_token(state.get_conn())}"}
+    # Proves the token itself is good, so the 401 below means something.
+    assert client.get("/api/stats", headers=headers).status_code == 200
+    assert client.request(method, path, headers=headers).status_code == 401
+
+
+def test_external_translate_token_still_reaches_its_own_routes(client):
+    token = external_translate.get_or_create_token(state.get_conn())
+    headers = {"Authorization": f"Bearer {token}"}
+    # Past auth: an unknown job is 404, an empty body fails validation.
+    assert client.get("/api/external-translate/1", headers=headers).status_code == 404
+    assert client.post("/api/external-translate", headers=headers, json={}).status_code == 422
