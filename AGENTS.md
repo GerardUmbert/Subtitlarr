@@ -136,9 +136,8 @@ runs automatically on deploy:
   mappings can't be added to an already-running install without the
   user manually re-editing it, which made a second port a real
   deployment problem for existing users). `mcp` is pinned to `1.27.2`
-  in `requirements.txt` specifically because a newer `mcp` pulls in a
-  `starlette` version that conflicts with this app's pinned FastAPI —
-  confirmed live; don't bump it without re-checking that. Auth token
+  in `requirements.txt`; `mcp`, `fastapi` and `starlette` all depend on
+  each other, so re-run the full suite when bumping any of them. Auth token
   is shown on the Settings page and required as a Bearer token on
   every request to `/mcp`.
 

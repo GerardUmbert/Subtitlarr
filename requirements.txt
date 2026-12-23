@@ -1,4 +1,5 @@
-fastapi==0.115.6
+fastapi==0.168.4
+starlette==1.11.2  # pinned for its security fixes; fastapi alone allows older releases
 uvicorn==0.34.0
 httpx==0.28.1
 pydantic>=2.10.4,<3
@@ -8,6 +9,6 @@ srt==3.5.3
 charset-normalizer==3.4.1
 jinja2==3.1.5
 python-multipart==0.0.20
-mcp==1.27.2  # mounted at /mcp for AI-assistant access — pinned to keep starlette compatible with fastapi above
+mcp==1.27.2  # mounted at /mcp for AI-assistant access
 bcrypt==5.0.0  # admin password hashing
 itsdangerous==2.2.0  # signs the session cookie for starlette.middleware.sessions.SessionMiddleware

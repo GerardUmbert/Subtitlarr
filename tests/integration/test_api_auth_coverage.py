@@ -4,7 +4,7 @@ auth dependency fails here."""
 import re
 
 import pytest
-from fastapi.routing import APIRoute
+from fastapi.routing import APIRoute, iter_route_contexts
 from fastapi.testclient import TestClient
 
 from app import state
@@ -46,8 +46,9 @@ def client(tmp_path, monkeypatch):
 def test_every_api_route_rejects_anonymous_requests(client):
     checked = 0
     exposed = []
-    for route in app.routes:
-        if not isinstance(route, APIRoute) or not route.path.startswith("/api/"):
+    # app.routes holds included routers as single entries; this expands them.
+    for route in iter_route_contexts(app.routes):
+        if not isinstance(route.original_route, APIRoute) or not route.path.startswith("/api/"):
             continue
         for method in route.methods:
             if (method, route.path) in PUBLIC_ROUTES:

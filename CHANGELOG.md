@@ -3,6 +3,18 @@
 All notable changes to this project are documented here. Format loosely
 follows [Keep a Changelog](https://keepachangelog.com/).
 
+## [dev]
+
+### Added
+- **NanoGPT and Eden AI translation engines.** Both need your own API key;
+  see the Engine Setup docs. Contributed by
+  [@Manuel5cc](https://github.com/Manuel5cc).
+
+### Security
+- **Updated the web framework (Starlette 1.11.2, FastAPI 0.168.4)** to pick up
+  the fixes for CVE-2026-48710 and later Starlette advisories.
+- Thanks to [@Base804759](https://github.com/Base804759) for reporting it.
+
 ## [1.1.1]
 
 ### Security
