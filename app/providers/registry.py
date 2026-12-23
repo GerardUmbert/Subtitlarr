@@ -1,23 +1,30 @@
 from app.providers.anthropic_provider import AnthropicProvider
 from app.providers.base import TranslationProvider
+from app.providers.edenai_provider import EdenAIProvider
 from app.providers.gemini_provider import GeminiProvider
 from app.providers.groq_provider import GroqProvider
 from app.providers.llamacpp_provider import LlamaCppProvider
+from app.providers.nanogpt_provider import NanoGPTProvider
 from app.providers.nvidia_provider import NvidiaProvider
 from app.providers.ollama_provider import OllamaProvider
 from app.providers.openrouter_provider import OpenRouterProvider
 
-# Ollama, Gemini, NVIDIA, OpenRouter, Groq, llama.cpp, and Anthropic are
-# instantiable. OpenAI/Grok still exist as stub classes (see their
-# modules) proving the interface needs no rework to add them later —
+# Ollama, Gemini, NVIDIA, OpenRouter, Groq, llama.cpp, Anthropic, NanoGPT,
+# and Eden AI are instantiable. OpenAI/Grok still exist as stub classes (see
+# their modules) proving the interface needs no rework to add them later —
 # they're intentionally left out of this factory map.
-_FACTORIES = {"ollama", "gemini", "nvidia", "openrouter", "groq", "llamacpp", "anthropic"}
+_FACTORIES = {
+    "ollama", "gemini", "nvidia", "openrouter", "groq", "llamacpp",
+    "anthropic", "nanogpt", "edenai",
+}
 
-# Cloud providers get windowed concurrency (see translator._CONCURRENT_
-# PROVIDERS, which mirrors this same set) — local providers (Ollama,
-# llama.cpp) don't, since concurrent requests would just serialize
-# against the same GPU/model instance anyway.
-CONCURRENT_PROVIDER_TYPES = {"nvidia", "openrouter", "groq", "gemini", "anthropic"}
+# Cloud providers get windowed concurrency (see
+# translator._CONCURRENT_PROVIDERS, which mirrors this same set) — local
+# providers (Ollama, llama.cpp) don't, since concurrent requests would just
+# serialize against the same GPU/model instance anyway.
+CONCURRENT_PROVIDER_TYPES = {
+    "nvidia", "openrouter", "groq", "gemini", "anthropic", "nanogpt", "edenai",
+}
 
 # Each provider_type's config dict defaults — used both to fill in a
 # freshly-created instance's config and to validate/coerce what's read
@@ -75,6 +82,20 @@ DEFAULT_CONFIG_BY_TYPE: dict[str, dict] = {
     "openrouter": {
         "api_key": "",
         "model": "google/gemma-4-26b-a4b-it:free",
+        "batch_token_budget": 4000,
+        "concurrent_batch_window": 4,
+        "temperature": DEFAULT_TEMPERATURE,
+    },
+    "nanogpt": {
+        "api_key": "",
+        "model": "openai/gpt-4o-mini",
+        "batch_token_budget": 4000,
+        "concurrent_batch_window": 4,
+        "temperature": DEFAULT_TEMPERATURE,
+    },
+    "edenai": {
+        "api_key": "",
+        "model": "openai/gpt-4o-mini",
         "batch_token_budget": 4000,
         "concurrent_batch_window": 4,
         "temperature": DEFAULT_TEMPERATURE,
@@ -185,6 +206,20 @@ def build_provider(
     elif provider_type == "openrouter":
         provider = OpenRouterProvider(
             api_key=config["api_key"], model=config["model"], temperature=temperature,
+            instance_name=instance_name,
+        )
+    elif provider_type == "nanogpt":
+        provider = NanoGPTProvider(
+            api_key=config.get("api_key", ""),
+            model=config.get("model", "openai/gpt-4o-mini"),
+            temperature=temperature,
+            instance_name=instance_name,
+        )
+    elif provider_type == "edenai":
+        provider = EdenAIProvider(
+            api_key=config.get("api_key", ""),
+            model=config.get("model", "openai/gpt-4o-mini"),
+            temperature=temperature,
             instance_name=instance_name,
         )
     elif provider_type == "groq":

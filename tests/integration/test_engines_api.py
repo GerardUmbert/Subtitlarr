@@ -242,3 +242,25 @@ def test_test_separator_rejected(client):
     ).json()
     resp = client.post(f"/api/config/engine-instances/{created['id']}/test")
     assert resp.status_code == 400
+
+
+@pytest.mark.parametrize("provider_type", ["nanogpt", "edenai"])
+def test_create_new_openai_compatible_providers_with_defaults(client, provider_type):
+    """Both providers must be selectable through the same engine-instances
+    API as every other provider, with their keys masked on the way out."""
+    created = client.post(
+        "/api/config/engine-instances",
+        json={
+            "name": provider_type,
+            "provider_type": provider_type,
+            "config": {"api_key": "secret123"},
+        },
+    ).json()
+    assert created["provider_type"] == provider_type
+    assert created["config"]["model"] == "openai/gpt-4o-mini"
+    assert created["config"]["batch_token_budget"] == 4000
+    assert created["config"]["concurrent_batch_window"] == 4
+    assert created["config"]["temperature"] == 0.2
+    assert created["config"]["api_key"] is None
+    assert created["config"]["has_api_key"] is True
+    assert created["config"]["api_key_masked"]

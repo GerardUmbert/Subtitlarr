@@ -293,3 +293,15 @@ def test_registry_builds_anthropic():
         "anthropic", {"api_key": "testkey", "model": "claude-haiku-4-5-20251001"}
     )
     assert provider.provider_type == "anthropic"
+
+
+def test_registry_builds_nanogpt():
+    provider = build_provider("nanogpt", {"api_key": "testkey"})
+    assert provider.provider_type == "nanogpt"
+    assert provider._model == "openai/gpt-4o-mini"
+
+
+def test_registry_builds_edenai():
+    provider = build_provider("edenai", {"api_key": "testkey"})
+    assert provider.provider_type == "edenai"
+    assert provider._model == "openai/gpt-4o-mini"

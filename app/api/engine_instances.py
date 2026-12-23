@@ -16,6 +16,8 @@ _SECRET_FIELDS_BY_TYPE = {
     "gemini": ["api_key"],
     "nvidia": ["api_key"],
     "openrouter": ["api_key"],
+    "nanogpt": ["api_key"],
+    "edenai": ["api_key"],
     "groq": ["api_key"],
     "anthropic": ["api_key"],
     "llamacpp": ["api_key"],  # optional — llama.cpp itself has no built-in auth

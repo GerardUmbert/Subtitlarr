@@ -183,7 +183,7 @@
 
     <!-- ── ENGINE CASCADE ── -->
     <h2 id="cascade-basics" class="reveal-scroll">How the cascade works</h2>
-    <p>Subtitlarr doesn't use a single fixed engine — you build an ordered list of one or more configured instances (Ollama, llama.cpp, Gemini, NVIDIA NIM, OpenRouter, Groq). Every item is tried against the first instance; if that fails (rate limit, error, content block), it falls through to the next instance in order, and so on. A <strong>separator</strong> row can fence off a group so nothing below it is ever tried as an automatic fallback — the run simply stops with the remaining items left <code>pending</code> once everything above the separator is exhausted.</p>
+    <p>Subtitlarr doesn't use a single fixed engine — you build an ordered list of one or more configured instances (Ollama, llama.cpp, Gemini, NVIDIA NIM, OpenRouter, NanoGPT, Eden AI, Groq, Anthropic). Every item is tried against the first instance; if that fails (rate limit, error, content block), it falls through to the next instance in order, and so on. A <strong>separator</strong> row can fence off a group so nothing below it is ever tried as an automatic fallback — the run simply stops with the remaining items left <code>pending</code> once everything above the separator is exhausted.</p>
 
     <h2 id="content-blocks" class="reveal-scroll">Content-block bisection</h2>
     <p>Gemini's own safety filter (<code>PROHIBITED_CONTENT</code>/<code>SAFETY</code>) can reject a translation batch outright — most likely on R-rated or intense material. Rather than treating the whole batch as a failure and handing all of it to a weaker fallback engine, Subtitlarr <strong>bisects</strong> the blocked batch and retries each half against the <em>same</em> Gemini instance, so only the actual offending cues end up isolated — the rest of the batch stays on Gemini at full quality.</p>
@@ -365,7 +365,7 @@
     <ul>
       <li><strong>Doesn't download missing subtitles.</strong> Subtitlarr only translates a subtitle that already exists in some language — finding/downloading subtitles from providers is Bazarr's job, not this project's. An item with no existing subtitle in any language is skipped, not sourced; that needs speech-to-text, which is out of scope here.</li>
       <li><strong>Doesn't re-time or fix subtitles with bad sync/timing issues.</strong> Translation is text-only — the original timestamps are always reused as-is; a subtitle that's out of sync before translation stays out of sync after.</li>
-      <li><strong>Doesn't come with a pre-configured LLM or API key.</strong> You bring your own engine — a local Ollama/llama.cpp server, or your own API key for Gemini/NVIDIA/OpenRouter/Groq. Nothing is bundled or pre-authorized.</li>
+      <li><strong>Doesn't come with a pre-configured LLM or API key.</strong> You bring your own engine — a local Ollama/llama.cpp server, or your own API key for Gemini/NVIDIA/OpenRouter/NanoGPT/Eden AI/Groq/Anthropic. Nothing is bundled or pre-authorized.</li>
       <li>Subtitlarr never mounts your media library directly — everything goes through Bazarr's REST API. If Bazarr can't see a subtitle, neither can Subtitlarr.</li>
     </ul>
 
