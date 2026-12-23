@@ -40,7 +40,8 @@ whole queue or a single item — from the UI.
   translation stays out of sync after.
 - **Doesn't come with a pre-configured LLM or API key.** You bring your
   own engine — a local Ollama/llama.cpp server, or your own API key for
-  Gemini/NVIDIA/OpenRouter/Groq. Nothing is bundled or pre-authorized.
+  Gemini/NVIDIA/OpenRouter/Groq/NanoGPT/Eden AI/Anthropic. Nothing is
+  bundled or pre-authorized.
 
 ## Translation engines
 
@@ -86,8 +87,23 @@ automatically):
   [openrouter.ai/keys](https://openrouter.ai/keys); see
   [openrouter.ai/models](https://openrouter.ai/models) for the full lineup.
   Free `:free` model variants are capped at 20 requests/minute and 50/day.
+- **NanoGPT** — OpenAI-compatible access to a large model catalog via
+  [nano-gpt.com](https://nano-gpt.com). Create an API key at
+  [nano-gpt.com/api](https://nano-gpt.com/api); defaults to
+  `openai/gpt-4o-mini` with a 4000-token batch budget and 4 concurrent
+  batches.
+- **Eden AI** — OpenAI-compatible V3 chat-completions endpoint at
+  `https://api.edenai.run/v3`. Get a token from the
+  [Eden AI dashboard](https://app.edenai.run/); defaults to
+  `openai/gpt-4o-mini` with a 4000-token batch budget and 4 concurrent
+  batches. Eden AI's default account limit is 10 requests/second.
 - **Groq** — fixed lineup of models on Groq's own LPU hardware. Get a free
   key at [console.groq.com/keys](https://console.groq.com/keys).
+- **Anthropic (Claude)** — Claude models through Anthropic's Messages API.
+  Get a key at
+  [console.anthropic.com](https://console.anthropic.com/settings/keys); this
+  is billed against your Console balance, separate from a claude.ai
+  subscription.
 
 Every instance has its own API key/model/batch-size configuration, kept
 entirely in Subtitlarr's own database — there's no environment variable for

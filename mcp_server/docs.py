@@ -46,7 +46,7 @@ DOC_LINKS = [
     {
         "title": "Engine setup / API keys",
         "url": "https://gerardumbert.github.io/Subtitlarr/api-keys.html",
-        "description": "Where to get an API key for each cloud translation engine (Gemini, NVIDIA NIM, OpenRouter, Groq) and how to set up a local engine (Ollama, llama.cpp).",
+        "description": "Where to get an API key for each cloud translation engine (Gemini, NVIDIA NIM, OpenRouter, NanoGPT, Eden AI, Groq, Anthropic) and how to set up a local engine (Ollama, llama.cpp).",
     },
     {
         "title": "Changelog",

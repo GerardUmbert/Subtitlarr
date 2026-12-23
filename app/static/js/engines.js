@@ -104,6 +104,38 @@ const PROVIDER_TYPES = {
       EXTRA_INSTRUCTIONS_FIELD,
     ],
   },
+  nanogpt: {
+    label: "NanoGPT",
+    badges: ["API key"],
+    fields: [
+      { key: "model", label: "Model", placeholder: "openai/gpt-4o-mini", hint:
+        'NanoGPT routes to many models through one OpenAI-compatible API — see <a href="https://nano-gpt.com/api" target="_blank" rel="noopener noreferrer">nano-gpt.com/api</a> for the model list and API keys.' },
+      { key: "api_key", label: "API key", type: "password", secret: true, hint:
+        'Create a key at <a href="https://nano-gpt.com/api" target="_blank" rel="noopener noreferrer">nano-gpt.com/api</a>.' },
+      { key: "batch_token_budget", label: "Batch size (dialogue tokens)", type: "number", min: 1, step: 100, hint:
+        "Lower this if a model returns incomplete or poorly formatted cue batches." },
+      { key: "concurrent_batch_window", label: "Concurrent batches", type: "number", min: 1, step: 1, hint:
+        "NanoGPT limits vary by endpoint, billing mode and account; 4 is a conservative starting point." },
+      TEMPERATURE_FIELD,
+      EXTRA_INSTRUCTIONS_FIELD,
+    ],
+  },
+  edenai: {
+    label: "Eden AI",
+    badges: ["API key"],
+    fields: [
+      { key: "model", label: "Model", placeholder: "openai/gpt-4o-mini", hint:
+        'Use a model or alias from <a href="https://app.edenai.run/models" target="_blank" rel="noopener noreferrer">Eden AI\'s model catalog</a>. A provider/model ID pins one provider; an alias such as ~gemini-flash-latest lets Eden AI route it.' },
+      { key: "api_key", label: "API key", type: "password", secret: true, hint:
+        'Get a token from the <a href="https://app.edenai.run/" target="_blank" rel="noopener noreferrer">Eden AI dashboard</a>.' },
+      { key: "batch_token_budget", label: "Batch size (dialogue tokens)", type: "number", min: 1, step: 100, hint:
+        "Lower this if a model returns incomplete or poorly formatted cue batches." },
+      { key: "concurrent_batch_window", label: "Concurrent batches", type: "number", min: 1, step: 1, hint:
+        "Eden AI starts at 10 requests/second per account; 4 leaves headroom while keeping batches parallel." },
+      TEMPERATURE_FIELD,
+      EXTRA_INSTRUCTIONS_FIELD,
+    ],
+  },
   groq: {
     label: "Groq",
     badges: ["free tier"],

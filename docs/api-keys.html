@@ -38,11 +38,13 @@
 
 <main>
   <h1 class="reveal">Engine Setup</h1>
-  <p class="lede reveal">Getting free-tier API keys for the cloud engines, and the token budgets confirmed to work well for each — so a fresh install doesn't have to rediscover them by trial and error. All of this is configured from the <strong>Translation Engine</strong> page.</p>
+  <p class="lede reveal">Getting API keys for the cloud engines, and the token budgets that work well for each — so a fresh install doesn't have to rediscover them by trial and error. All of this is configured from the <strong>Translation Engine</strong> page.</p>
 
   <div class="toc reveal">
     <a href="#gemini">Google Gemini</a>
     <a href="#nvidia">NVIDIA NIM</a>
+    <a href="#nanogpt">NanoGPT</a>
+    <a href="#edenai">Eden AI</a>
     <a href="#ollama">Local Ollama</a>
     <a href="#cascade">Recommended cascade shape</a>
     <a href="#workflow">Recommended workflow</a>
@@ -108,6 +110,34 @@
   <div class="step">
     <div class="step-num">4</div>
     <div class="step-body"><p>Batch token budget: <code>700</code>. Free tier is capped at roughly 40 requests/minute — no daily cap confirmed, unlike Gemini.</p></div>
+  </div>
+
+  <h2 id="nanogpt" class="reveal-scroll">NanoGPT</h2>
+  <div class="step">
+    <div class="step-num">1</div>
+    <div class="step-body"><p>Go to <a href="https://nano-gpt.com/api">nano-gpt.com/api</a>, create an account and an API key.</p></div>
+  </div>
+  <div class="step">
+    <div class="step-num">2</div>
+    <div class="step-body"><p>In Subtitlarr, add a new engine instance: provider <strong>NanoGPT</strong>, paste the key, and set the model to <code>openai/gpt-4o-mini</code> (or another instructable chat model from NanoGPT's catalog).</p></div>
+  </div>
+  <div class="step">
+    <div class="step-num">3</div>
+    <div class="step-body"><p>Batch token budget: <code>4000</code>, concurrent batches: <code>4</code>, temperature: <code>0.2</code>. NanoGPT limits vary by endpoint, account and billing mode; Subtitlarr honors <code>Retry-After</code> on 429 responses. Per-day/week/month or spending limits are treated as non-retryable so the cascade moves to the next engine instead of sleeping until reset.</p></div>
+  </div>
+
+  <h2 id="edenai" class="reveal-scroll">Eden AI</h2>
+  <div class="step">
+    <div class="step-num">1</div>
+    <div class="step-body"><p>Go to the <a href="https://app.edenai.run/">Eden AI dashboard</a> and create an API token.</p></div>
+  </div>
+  <div class="step">
+    <div class="step-num">2</div>
+    <div class="step-body"><p>In Subtitlarr, add a new engine instance: provider <strong>Eden AI</strong>, paste the token, and set the model to <code>openai/gpt-4o-mini</code> (or another model/alias from Eden AI's catalog). A <code>provider/model</code> ID pins a provider; an alias such as <code>~gemini-flash-latest</code> lets Eden AI route it.</p></div>
+  </div>
+  <div class="step">
+    <div class="step-num">3</div>
+    <div class="step-body"><p>Batch token budget: <code>4000</code>, concurrent batches: <code>4</code>, temperature: <code>0.2</code>. Eden AI's default account limit is 10 requests/second.</p></div>
   </div>
 
   <h2 id="ollama" class="reveal-scroll">Local Ollama</h2>

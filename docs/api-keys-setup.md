@@ -1,10 +1,10 @@
 # Getting API keys and setting token budgets
 
-This walks through getting free-tier API keys for the cloud engines and the
-token budgets confirmed to work well for each, so a fresh install doesn't
-have to rediscover them by trial and error. All of this is configured from
-the **Translation Engine** page — see the main [README](../README.md) for
-how the engine cascade works.
+This walks through getting cloud API keys for the engines and the token
+budgets confirmed to work well for each, so a fresh install doesn't have
+to rediscover them by trial and error. All of this is configured from the
+**Translation Engine** page — see the main [README](../README.md) for how
+the engine cascade works.
 
 ## Google Gemini
 
@@ -98,6 +98,32 @@ both 3.1 instances and just use **"Gemini Main"** + **"Gemini Secondary"**
 4. **Batch token budget: `700`**.
 5. Free tier is capped at roughly 40 requests/minute — no daily cap
    confirmed, unlike Gemini.
+
+## NanoGPT
+
+1. Go to [nano-gpt.com/api](https://nano-gpt.com/api), create an account
+   and an API key.
+2. In Subtitlarr, add a new engine instance: provider **NanoGPT**, paste
+   the key, and set the model to **`openai/gpt-4o-mini`** (or another
+   instructable chat model from NanoGPT's catalog).
+3. **Batch token budget: `4000`**, **concurrent batches: `4`**, and
+   **temperature: `0.2`**.
+4. NanoGPT's limits depend on the endpoint, account and billing mode.
+   It returns `Retry-After` on 429 responses; Subtitlarr honors it.
+   Per-day/week/month or spending limits are treated as non-retryable so
+   the cascade moves to the next engine instead of sleeping until reset.
+
+## Eden AI
+
+1. Go to the [Eden AI dashboard](https://app.edenai.run/) and create an
+   API token.
+2. In Subtitlarr, add a new engine instance: provider **Eden AI**, paste
+   the token, and set the model to **`openai/gpt-4o-mini`** (or another
+   model/alias from Eden AI's catalog). A `provider/model` ID pins a
+   provider; an alias such as `~gemini-flash-latest` lets Eden AI route it.
+3. **Batch token budget: `4000`**, **concurrent batches: `4`**, and
+   **temperature: `0.2`**. Eden AI's default account limit is 10 requests
+   per second.
 
 ## Local Ollama
 
