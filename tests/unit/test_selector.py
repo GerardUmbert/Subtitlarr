@@ -135,7 +135,7 @@ class _FailsOnceClient:
         from app.bazarr.schemas import EpisodeDetail, SubtitleInfo
 
         return EpisodeDetail(
-            audio_language=None, episode=1, missing_subtitles=[], monitored=True,
+            episode=1, missing_subtitles=[], monitored=True,
             path=f"/tv/Show/{bazarr_id}.mkv", season=1, sonarrEpisodeId=bazarr_id,
             sonarrSeriesId=1,
             subtitles=[

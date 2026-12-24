@@ -15,12 +15,6 @@ class SubtitleInfo(LanguageInfo):
     embedded_track_id: int | None = None
 
 
-class AudioLanguageInfo(BaseModel):
-    name: str
-    code2: str
-    code3: str
-
-
 class WantedEpisode(BaseModel):
     seriesTitle: str
     episode_number: str
@@ -56,7 +50,6 @@ class SeriesInfo(BaseModel):
 
 
 class EpisodeDetail(BaseModel):
-    audio_language: AudioLanguageInfo | list[AudioLanguageInfo] | None = None
     episode: int
     missing_subtitles: list[LanguageInfo] = []
     monitored: bool
@@ -70,7 +63,6 @@ class EpisodeDetail(BaseModel):
 
 
 class MovieDetail(BaseModel):
-    audio_language: AudioLanguageInfo | list[AudioLanguageInfo] | None = None
     missing_subtitles: list[LanguageInfo] = []
     monitored: bool
     path: str

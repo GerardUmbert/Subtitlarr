@@ -120,6 +120,34 @@ async def test_get_episode_detail_with_existing_subtitle(client):
 
 @pytest.mark.asyncio
 @respx.mock
+async def test_get_movie_detail_with_unknown_audio_language(client):
+    """Bazarr sends null codes for audio it can't identify. We don't use
+    the audio language, so it must not make the movie unreadable."""
+    respx.get(f"{BASE_URL}/api/movies").mock(
+        return_value=httpx.Response(
+            200,
+            json={
+                "data": [
+                    {
+                        "audio_language": [{"name": "Unknown", "code2": None, "code3": None}],
+                        "missing_subtitles": [],
+                        "monitored": True,
+                        "path": "/movies/Unknown/Unknown.mkv",
+                        "radarrId": 752,
+                        "subtitles": [],
+                        "title": "Unknown",
+                    }
+                ]
+            },
+        )
+    )
+    detail = await client.get_movie_detail(752)
+    assert detail is not None
+    assert detail.radarrId == 752
+
+
+@pytest.mark.asyncio
+@respx.mock
 async def test_get_subtitle_contents(client):
     respx.get(f"{BASE_URL}/api/subtitles/contents").mock(
         return_value=httpx.Response(

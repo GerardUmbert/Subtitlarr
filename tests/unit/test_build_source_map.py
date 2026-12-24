@@ -10,7 +10,7 @@ class FakeClient:
 
     async def get_movie_detail(self, radarr_id):
         return MovieDetail(
-            audio_language=None, missing_subtitles=[], monitored=True,
+            missing_subtitles=[], monitored=True,
             path="/m/x.mkv", radarrId=radarr_id, subtitles=self._subtitles, title="X",
             sceneName=None,
         )

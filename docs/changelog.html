@@ -45,6 +45,11 @@
 <ul>
 <li><strong>NanoGPT and Eden AI translation engines.</strong> Both need your own API key; see the Engine Setup docs. Contributed by <a href="https://github.com/Manuel5cc">@Manuel5cc</a>.</li>
 </ul>
+<div class="changelog-section-title">Fixed</div>
+<ul>
+<li><strong>Scheduled runs no longer stop on a video with an unknown audio language.</strong> One such file in Bazarr&#x27;s wanted list aborted every scheduled run before it started. Thanks to <a href="https://github.com/Manuel5cc">@Manuel5cc</a> for the report.</li>
+<li><strong>One item Bazarr can&#x27;t serve no longer aborts the whole poll.</strong></li>
+</ul>
 <div class="changelog-section-title">Security</div>
 <ul>
 <li><strong>Updated the web framework (Starlette 1.11.2, FastAPI 0.168.4)</strong> to pick up the fixes for CVE-2026-48710 and later Starlette advisories.</li>

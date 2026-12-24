@@ -50,7 +50,6 @@ class FakeBazarrClient:
 
     async def get_episode_detail(self, sonarr_episode_id: int) -> EpisodeDetail:
         return EpisodeDetail(
-            audio_language=None,
             episode=7,
             missing_subtitles=[],
             monitored=True,
@@ -733,7 +732,7 @@ class FakeMovieBazarrClient:
         from app.bazarr.schemas import MovieDetail
 
         return MovieDetail(
-            audio_language=None, missing_subtitles=[], monitored=True,
+            missing_subtitles=[], monitored=True,
             path="/movies/Fast Forever/Fast Forever.mkv", radarrId=radarr_id,
             subtitles=[
                 SubtitleInfo(

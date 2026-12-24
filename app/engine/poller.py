@@ -29,7 +29,13 @@ async def _resolve_and_preview_source(
         item = repository.get_item_by_bazarr_id(conn, item_type, bazarr_id, target_language)
     if item is None or item["status"] not in ("pending", "skipped_no_source"):
         return
-    source_map = await selector.build_source_map(client, item_type, bazarr_id)
+    try:
+        source_map = await selector.build_source_map(client, item_type, bazarr_id)
+    except Exception:
+        # This is only a preview. One record Bazarr can't serve, or that we
+        # can't read, must not abort the poll and the run waiting on it.
+        logger.exception("Could not preview the source for %s %s", item_type, bazarr_id)
+        return
     matched_lang = selector.pick_source_language(source_map, target_language, source_priority)
     if matched_lang is None:
         with state.db_lock:

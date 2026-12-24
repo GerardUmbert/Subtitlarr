@@ -10,6 +10,13 @@ follows [Keep a Changelog](https://keepachangelog.com/).
   see the Engine Setup docs. Contributed by
   [@Manuel5cc](https://github.com/Manuel5cc).
 
+### Fixed
+- **Scheduled runs no longer stop on a video with an unknown audio
+  language.** One such file in Bazarr's wanted list aborted every
+  scheduled run before it started. Thanks to
+  [@Manuel5cc](https://github.com/Manuel5cc) for the report.
+- **One item Bazarr can't serve no longer aborts the whole poll.**
+
 ### Security
 - **Updated the web framework (Starlette 1.11.2, FastAPI 0.168.4)** to pick up
   the fixes for CVE-2026-48710 and later Starlette advisories.

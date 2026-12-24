@@ -22,7 +22,7 @@ class FakeClientWithEnglishSource:
 
     async def get_movie_detail(self, radarr_id: int):
         return MovieDetail(
-            audio_language=None, missing_subtitles=[], monitored=True,
+            missing_subtitles=[], monitored=True,
             path="/movies/Fastball/Fastball.mkv", radarrId=radarr_id,
             subtitles=[
                 SubtitleInfo(
@@ -60,7 +60,7 @@ class FakeClientWantingTwoLanguages:
 
     async def get_movie_detail(self, radarr_id: int):
         return MovieDetail(
-            audio_language=None, missing_subtitles=[], monitored=True,
+            missing_subtitles=[], monitored=True,
             path="/movies/Two/Two.mkv", radarrId=radarr_id,
             subtitles=[
                 SubtitleInfo(
@@ -93,7 +93,7 @@ class FakeClientWithNoSource:
 
     async def get_movie_detail(self, radarr_id: int):
         return MovieDetail(
-            audio_language=None, missing_subtitles=[], monitored=True,
+            missing_subtitles=[], monitored=True,
             path="/movies/None/None.mkv", radarrId=radarr_id,
             subtitles=[], title="No Source Movie", sceneName=None,
         )
@@ -255,3 +255,26 @@ async def test_empty_target_allowlist_restricts_nothing(conn):
             "SELECT * FROM items WHERE bazarr_id = 7 AND target_language = ?", (lang,)
         ).fetchone()
         assert row is not None
+
+
+@pytest.mark.asyncio
+async def test_poll_carries_on_when_one_item_cannot_be_read(conn):
+    class FakeClientWithOneBrokenMovie(FakeClientWithEnglishSource):
+        async def iter_all_wanted_movies(self):
+            for radarr_id in (752, 1277):
+                yield WantedMovie(
+                    title=f"Movie {radarr_id}",
+                    missing_subtitles=[LanguageInfo(name="Spanish", code2="es", code3="spa")],
+                    radarrId=radarr_id,
+                )
+
+        async def get_movie_detail(self, radarr_id: int):
+            if radarr_id == 752:
+                raise ValueError("unreadable record")
+            return await super().get_movie_detail(radarr_id)
+
+    result = await poller.poll_once(conn, FakeClientWithOneBrokenMovie())
+
+    assert result["movies_seen"] == 2
+    row = conn.execute("SELECT * FROM items WHERE bazarr_id = 1277").fetchone()
+    assert row["source_language"] == "en"

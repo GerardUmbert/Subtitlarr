@@ -92,7 +92,7 @@ async def test_backfill_item_appends_model_and_reuploads(conn):
     item = conn.execute("SELECT * FROM items WHERE id = ?", (item_id,)).fetchone()
 
     detail = MovieDetail(
-        audio_language=None, monitored=True,
+        monitored=True,
         path="/movies/Legacy.mkv", radarrId=1,
         subtitles=[
             SubtitleInfo(
@@ -123,7 +123,7 @@ async def test_backfill_item_skips_when_disclaimer_missing(conn):
     item = conn.execute("SELECT * FROM items WHERE id = ?", (item_id,)).fetchone()
 
     detail = MovieDetail(
-        audio_language=None, monitored=True,
+        monitored=True,
         path="/movies/Legacy.mkv", radarrId=1,
         subtitles=[
             SubtitleInfo(
@@ -170,7 +170,7 @@ async def test_backfill_item_is_idempotent_on_rerun(conn):
         "Expect occasional errors. [gemini-3.5-flash-lite]"
     )
     detail = MovieDetail(
-        audio_language=None, monitored=True,
+        monitored=True,
         path="/movies/Legacy.mkv", radarrId=1,
         subtitles=[
             SubtitleInfo(
