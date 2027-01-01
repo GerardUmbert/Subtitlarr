@@ -3,7 +3,7 @@
 All notable changes to this project are documented here. Format loosely
 follows [Keep a Changelog](https://keepachangelog.com/).
 
-## [dev]
+## [1.1.2]
 
 ### Added
 - **NanoGPT and Eden AI translation engines.** Both need your own API key;
