@@ -3,6 +3,7 @@ from app.providers.base import TranslationProvider
 from app.providers.edenai_provider import EdenAIProvider
 from app.providers.gemini_provider import GeminiProvider
 from app.providers.groq_provider import GroqProvider
+from app.providers.infron_provider import InfronProvider
 from app.providers.llamacpp_provider import LlamaCppProvider
 from app.providers.nanogpt_provider import NanoGPTProvider
 from app.providers.nvidia_provider import NvidiaProvider
@@ -10,12 +11,12 @@ from app.providers.ollama_provider import OllamaProvider
 from app.providers.openrouter_provider import OpenRouterProvider
 
 # Ollama, Gemini, NVIDIA, OpenRouter, Groq, llama.cpp, Anthropic, NanoGPT,
-# and Eden AI are instantiable. OpenAI/Grok still exist as stub classes (see
+# Eden AI and Infron are instantiable. OpenAI/Grok still exist as stub classes (see
 # their modules) proving the interface needs no rework to add them later —
 # they're intentionally left out of this factory map.
 _FACTORIES = {
     "ollama", "gemini", "nvidia", "openrouter", "groq", "llamacpp",
-    "anthropic", "nanogpt", "edenai",
+    "anthropic", "nanogpt", "edenai", "infron",
 }
 
 # Cloud providers get windowed concurrency (see
@@ -23,7 +24,7 @@ _FACTORIES = {
 # providers (Ollama, llama.cpp) don't, since concurrent requests would just
 # serialize against the same GPU/model instance anyway.
 CONCURRENT_PROVIDER_TYPES = {
-    "nvidia", "openrouter", "groq", "gemini", "anthropic", "nanogpt", "edenai",
+    "nvidia", "openrouter", "groq", "gemini", "anthropic", "nanogpt", "edenai", "infron",
 }
 
 # Each provider_type's config dict defaults — used both to fill in a
@@ -94,6 +95,13 @@ DEFAULT_CONFIG_BY_TYPE: dict[str, dict] = {
         "temperature": DEFAULT_TEMPERATURE,
     },
     "edenai": {
+        "api_key": "",
+        "model": "openai/gpt-4o-mini",
+        "batch_token_budget": 4000,
+        "concurrent_batch_window": 4,
+        "temperature": DEFAULT_TEMPERATURE,
+    },
+    "infron": {
         "api_key": "",
         "model": "openai/gpt-4o-mini",
         "batch_token_budget": 4000,
@@ -219,6 +227,13 @@ def build_provider(
         provider = EdenAIProvider(
             api_key=config.get("api_key", ""),
             model=config.get("model", "openai/gpt-4o-mini"),
+            temperature=temperature,
+            instance_name=instance_name,
+        )
+    elif provider_type == "infron":
+        provider = InfronProvider(
+            api_key=config.get("api_key", ""),
+            model=config.get("model") or DEFAULT_CONFIG_BY_TYPE["infron"]["model"],
             temperature=temperature,
             instance_name=instance_name,
         )

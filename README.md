@@ -40,7 +40,7 @@ whole queue or a single item — from the UI.
   translation stays out of sync after.
 - **Doesn't come with a pre-configured LLM or API key.** You bring your
   own engine — a local Ollama/llama.cpp server, or your own API key for
-  Gemini/NVIDIA/OpenRouter/Groq/NanoGPT/Eden AI/Anthropic. Nothing is
+  Gemini/NVIDIA/OpenRouter/Groq/NanoGPT/Eden AI/Infron/Anthropic. Nothing is
   bundled or pre-authorized.
 
 ## Translation engines
@@ -97,6 +97,11 @@ automatically):
   [Eden AI dashboard](https://app.edenai.run/); defaults to
   `openai/gpt-4o-mini` with a 4000-token batch budget and 4 concurrent
   batches. Eden AI's default account limit is 10 requests/second.
+- **Infron** — create a key in the [Infron dashboard](https://infron.ai/dashboard/apiKeys)
+  and supply the full chat model ID, including the provider prefix.
+  The default is `openai/gpt-4o-mini` with a 4000-token batch budget and
+  4 concurrent batches. The connection test sends a short chat request
+  that may incur a charge.
 - **Groq** — fixed lineup of models on Groq's own LPU hardware. Get a free
   key at [console.groq.com/keys](https://console.groq.com/keys).
 - **Anthropic (Claude)** — Claude models through Anthropic's Messages API.

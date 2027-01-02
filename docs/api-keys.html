@@ -45,6 +45,7 @@
     <a href="#nvidia">NVIDIA NIM</a>
     <a href="#nanogpt">NanoGPT</a>
     <a href="#edenai">Eden AI</a>
+    <a href="#infron">Infron</a>
     <a href="#ollama">Local Ollama</a>
     <a href="#cascade">Recommended cascade shape</a>
     <a href="#workflow">Recommended workflow</a>
@@ -138,6 +139,24 @@
   <div class="step">
     <div class="step-num">3</div>
     <div class="step-body"><p>Batch token budget: <code>4000</code>, concurrent batches: <code>4</code>, temperature: <code>0.2</code>. Eden AI's default account limit is 10 requests/second.</p></div>
+  </div>
+
+  <h2 id="infron" class="reveal-scroll">Infron</h2>
+  <div class="step">
+    <div class="step-num">1</div>
+    <div class="step-body"><p>Create a key in the <a href="https://infron.ai/dashboard/apiKeys">Infron dashboard</a>.</p></div>
+  </div>
+  <div class="step">
+    <div class="step-num">2</div>
+    <div class="step-body"><p>Add an <strong>Infron</strong> instance on the Translation Engine page. Paste the key and use a full chat model ID from the <a href="https://infron.ai/models">catalog</a>, such as <code>openai/gpt-4o-mini</code>.</p></div>
+  </div>
+  <div class="step">
+    <div class="step-num">3</div>
+    <div class="step-body"><p>The defaults are a dialogue budget of <code>4000</code> tokens, <code>4</code> concurrent batches and temperature <code>0.2</code>. Lower the concurrent batch count if you hit a rate limit.</p></div>
+  </div>
+  <div class="step">
+    <div class="step-num">4</div>
+    <div class="step-body"><p>Testing the connection sends a short chat request to the selected model and may incur a charge. Translation sends numbered dialogue to Infron. Subtitlarr reuses the original timing locally.</p></div>
   </div>
 
   <h2 id="ollama" class="reveal-scroll">Local Ollama</h2>

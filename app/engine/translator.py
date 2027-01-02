@@ -540,7 +540,7 @@ async def _translate_batch(
 
 
 # Cloud-provider-only (NVIDIA, OpenRouter, Groq, Gemini, Anthropic,
-# NanoGPT, Eden AI): their endpoints have no local VRAM/GPU contention
+# NanoGPT, Eden AI, Infron): their endpoints have no local VRAM/GPU contention
 # (unlike Ollama, where concurrent requests would just serialize against
 # the same model instance anyway — no real speedup, and it fights the
 # watchdog/timeout logic that assumes one request at a time). Kept well
@@ -558,7 +558,7 @@ NVIDIA_CONCURRENT_BATCH_WINDOW = 4
 # Set of provider names that get the windowed-concurrency treatment above
 # instead of translating batches strictly sequentially.
 _CONCURRENT_PROVIDERS = {
-    "nvidia", "openrouter", "groq", "gemini", "anthropic", "nanogpt", "edenai",
+    "nvidia", "openrouter", "groq", "gemini", "anthropic", "nanogpt", "edenai", "infron",
 }
 
 

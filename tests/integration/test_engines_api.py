@@ -244,9 +244,9 @@ def test_test_separator_rejected(client):
     assert resp.status_code == 400
 
 
-@pytest.mark.parametrize("provider_type", ["nanogpt", "edenai"])
+@pytest.mark.parametrize("provider_type", ["nanogpt", "edenai", "infron"])
 def test_create_new_openai_compatible_providers_with_defaults(client, provider_type):
-    """Both providers must be selectable through the same engine-instances
+    """These providers must be selectable through the same engine-instances
     API as every other provider, with their keys masked on the way out."""
     created = client.post(
         "/api/config/engine-instances",
