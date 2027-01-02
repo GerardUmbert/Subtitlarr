@@ -125,6 +125,19 @@ both 3.1 instances and just use **"Gemini Main"** + **"Gemini Secondary"**
    **temperature: `0.2`**. Eden AI's default account limit is 10 requests
    per second.
 
+## Infron
+
+1. Create a key in the [Infron dashboard](https://infron.ai/dashboard/apiKeys).
+2. Add an **Infron** instance on the Translation Engine page. Paste the
+   key and choose a text chat model from the [catalog](https://infron.ai/models).
+   Keep the provider prefix, for example `openai/gpt-4o-mini`.
+3. The defaults are a dialogue budget of `4000` tokens, `4` concurrent
+   batches and temperature `0.2`. Lower the concurrent batch count if
+   you hit a rate limit.
+4. Testing the connection sends a short chat request to the selected
+   model and may incur a charge. Translation sends numbered dialogue
+   to Infron. Subtitlarr reuses the original timing locally.
+
 ## Local Ollama
 
 No API key needed — this is your own local (or LAN) inference server.

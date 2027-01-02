@@ -120,6 +120,22 @@ const PROVIDER_TYPES = {
       EXTRA_INSTRUCTIONS_FIELD,
     ],
   },
+  infron: {
+    label: "Infron",
+    badges: ["API key"],
+    fields: [
+      { key: "model", label: "Model", placeholder: "openai/gpt-4o-mini", hint:
+        'Use the full chat model ID from the <a href="https://infron.ai/models" target="_blank" rel="noopener noreferrer">Infron catalog</a>, including the provider prefix.' },
+      { key: "api_key", label: "API key", type: "password", secret: true, hint:
+        'Create a key in the <a href="https://infron.ai/dashboard/apiKeys" target="_blank" rel="noopener noreferrer">Infron dashboard</a>. Testing the connection sends a short chat request that may incur a charge.' },
+      { key: "batch_token_budget", label: "Batch size (dialogue tokens)", type: "number", min: 1, step: 100, hint:
+        "Reduce the batch size if a model omits cues." },
+      { key: "concurrent_batch_window", label: "Concurrent batches", type: "number", min: 1, step: 1, hint:
+        "Reduce this if you hit a rate limit." },
+      TEMPERATURE_FIELD,
+      EXTRA_INSTRUCTIONS_FIELD,
+    ],
+  },
   edenai: {
     label: "Eden AI",
     badges: ["API key"],
